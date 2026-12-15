@@ -1,0 +1,14 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Minus, PackageCheck, Plus, ShoppingBag, ShoppingCart, Trash2 } from 'lucide-react'
+import { rupiah, getStored } from '../data/store'
+import ProductCard from '../components/ProductCard'
+import { Logo } from '../components/Layout'
+export default function Cart({ cart, setCart }) {
+  const navigate=useNavigate()
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0)
+  const update=(id,qty)=>setCart(q=>qty<1?q.filter(i=>i.id!==id):q.map(i=>i.id===id?{...i,qty}:i))
+  return <main className="bg-slate-50/60 py-10"><div className="container-app"><h1 className="font-heading text-3xl font-extrabold text-[#001845]">Keranjang Belanja</h1>{cart.length===0?<div className="card mt-8 py-16 text-center"><ShoppingBag className="mx-auto text-slate-300" size={48}/><h2 className="mt-4 font-heading text-xl">Keranjang masih kosong</h2><button onClick={()=>navigate('/catalog')} className="btn-primary mt-5">Mulai Belanja</button></div>:<div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]"><div className="card overflow-hidden">{cart.map(item=><div key={item.id} className="grid grid-cols-[90px_1fr] gap-4 border-b border-slate-100 p-4 last:border-0 sm:grid-cols-[100px_1fr_auto]"><img src={item.image} alt={item.name} className="h-24 w-full rounded-xl object-cover"/><div><p className="text-xs text-[#0466c8]">{item.category}</p><h3 className="mt-1 font-heading text-sm font-bold">{item.name}</h3><p className="mt-2 font-bold text-[#023e7d]">{rupiah(item.price)}</p></div><div className="col-start-2 flex items-center justify-between sm:col-start-3"><div className="flex items-center rounded-lg border"><button onClick={()=>update(item.id,item.qty-1)} className="p-2"><Minus size={14}/></button><span className="w-8 text-center text-sm font-bold">{item.qty}</span><button onClick={()=>update(item.id,item.qty+1)} className="p-2"><Plus size={14}/></button></div><button onClick={()=>update(item.id,0)} className="ml-3 text-slate-400 hover:text-red-500" aria-label="Hapus"><Trash2 size={18}/></button></div></div>)}</div><aside className="card h-fit p-6"><h2 className="font-heading text-lg font-bold">Ringkasan Belanja</h2><div className="mt-5 space-y-4 border-b pb-5 text-sm"><div className="flex justify-between"><span className="text-slate-500">Subtotal</span><b>{rupiah(subtotal)}</b></div><div className="flex justify-between"><span className="text-slate-500">Pengiriman</span><span className="text-xs text-[#0466c8]">Dihitung saat checkout</span></div></div><div className="mt-5 flex justify-between"><b>Total</b><b className="text-xl text-[#023e7d]">{rupiah(subtotal)}</b></div><button onClick={()=>navigate('/checkout')} className="btn-primary mt-6 w-full">Lanjut ke Checkout</button><Link to="/catalog" className="mt-4 block text-center text-sm font-semibold text-[#0466c8]">Lanjut Belanja</Link></aside></div>}</div></main>
+}
+
+
